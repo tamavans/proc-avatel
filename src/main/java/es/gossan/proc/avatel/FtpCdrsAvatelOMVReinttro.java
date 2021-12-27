@@ -56,7 +56,7 @@ public class FtpCdrsAvatelOMVReinttro {
 
     }
 
-    public void getListing(String strConexionOra, String s1, String sConexion) {
+    public void getListing(String strConexionOra) {
 
 
         try {
@@ -97,11 +97,7 @@ public class FtpCdrsAvatelOMVReinttro {
                     "INSERT INTO RA_ACUMULADO (COD_ABONADO, COD_PERIODO, COD_TIPLLAMADA, COD_FRANCONS, COD_FRANHORASOC,TIP_MINUTO, NUM_FACTINTERNO, COD_CLIENTE, NUM_LLAMADAS, NUM_SEGUNDOS, IMP_LLAMADA,DUR_LLAMADA2,NUM_CONEXIONES,COD_OPERADOR) VALUES (?,?,"
                             + "?,1," + sFranHoraDefault + ",'N',0,?,?,TO_CHAR(TO_DATE(?,'HH24MISS'),'SSSSS'),?,?,?,?)");
 
-            PreparedStatement pstGetLlamadas = conn.prepareStatement("select * from ra_llamada where B_UNIQUERECORDIDENTIFIER=?");
 
-            PreparedStatement pstLlamadasUpdate = conn
-                    .prepareStatement("update ra_llamada set imp_neto=?, imp_venta=?, imp_coste=?, des_destino=? where  B_UNIQUERECORDIDENTIFIER=?");
-            PreparedStatement pstLlamadasDelete = conn.prepareStatement("delete ra_llamada where  B_UNIQUERECORDIDENTIFIER=?");
 
             PreparedStatement pstAcumladosUpateTarif = conn.prepareStatement(
                     "UPDATE RA_ACUMULADO SET  IMP_LLAMADA = IMP_LLAMADA + ?,DUR_LLAMADA2 = DUR_LLAMADA2 - ?, NUM_LLAMADAS = NUM_LLAMADAS - ?, NUM_CONEXIONES = NUM_CONEXIONES - ?, NUM_SEGUNDOS=NUM_SEGUNDOS-?   WHERE COD_ABONADO = ? AND COD_PERIODO = ? AND COD_OPERADOR = 35 AND COD_TIPLLAMADA = ? "
@@ -189,7 +185,7 @@ public class FtpCdrsAvatelOMVReinttro {
 
                 }
                 else {
-                    LlamarLLamadaYacum( oRegistro,  pstmtInsRallamada,  pstmtUps,  pstmtAcu);
+                    LlamarLLamadaYacum( oRegistro,  pstmtInsRallamada,  pstmtUps,  pstmtAcu, pstAnomaDEL);
                 }
             }
             rs.close();
@@ -204,7 +200,7 @@ public class FtpCdrsAvatelOMVReinttro {
 
 
 
-    private int LlamarLLamadaYacum(cRegistro oRegistro, PreparedStatement pstmtInsRallamada, PreparedStatement pstmtUps, PreparedStatement pstmtAcu) {
+    private int LlamarLLamadaYacum(cRegistro oRegistro, PreparedStatement pstmtInsRallamada, PreparedStatement pstmtUps, PreparedStatement pstmtAcu, PreparedStatement pstAnomaDEL)  {
         // TODO Auto-generated method stub
         try {
             System.out.println("Entras");
@@ -293,13 +289,26 @@ public class FtpCdrsAvatelOMVReinttro {
                 pstmtAcu.setString(10, "35");
 
                 pstmtAcu.executeUpdate();
+
+
             }
+            pstAnomaDEL.setString(1, oRegistro.sId);
+            pstAnomaDEL.executeUpdate();
 
         } catch (SQLException a) {
 
             System.out.println(oRegistro.sOrigen + ";" + oRegistro.sDestino + ";" + oRegistro.sFecha + ";" + oRegistro.sHora + ";"
                     + oRegistro.sDuracion + ";" + oRegistro.sDesDestino + ";" + oRegistro.dPrecio + " " + a.getErrorCode());
             a.printStackTrace();
+            if (a.getErrorCode()==1) {
+                try {
+                    pstAnomaDEL.setString(1, oRegistro.sId);
+                    pstAnomaDEL.executeUpdate();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+
+            }
             return 0; // Error
         }
         return 1; // Correcto
@@ -314,9 +323,9 @@ public class FtpCdrsAvatelOMVReinttro {
         System.out.println("COD_CONEXION COdigo que referencia en GS_PARAM ej FTP_XTRA_U1 conexion 1..n ");
         FtpCdrsAvatelOMVReinttro oFtpCdrs = new FtpCdrsAvatelOMVReinttro();
         try {
-            oFtpCdrs.getListing(args[0], args[2], args[1]);
+            oFtpCdrs.getListing(args[0]);
         } catch (ArrayIndexOutOfBoundsException a) {
-            oFtpCdrs.getListing(args[0], null, args[1]);
+            a.printStackTrace();
         }
 
     }
