@@ -13,35 +13,30 @@
 package es.gossan.proc.avatel;
 
 
-import es.gossan.proc.utils.Constantes;
 
-import java.io.*;
 import java.sql.*;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Vector;
 
 
-public class FtpCdrsAvatelOMVReinttro {
 
-    public FtpCdrsAvatelOMVReinttro() {
+public class FtpCdrsAvatelOMVReintro {
+
+    public FtpCdrsAvatelOMVReintro() {
         // TODO Auto-generated constructor stub
     }
 
-    class cRegistro {
+    static class cRegistro {
 
         public Timestamp sFecha = null;
         public String sOrigen = null;
         public String sDestino = null;
         public String sDuracion = "000000";
-        public String sNRN = "X";
+
         public String sHora = null;
         public String sDesDestino = null;
 
         public double dPrecio;
         public String sPeriodo = "88888";
-        public double dKb = 0.0;
+
         public long sDuracion2;
         public String sId = null;
         public long lCodAbonado = 0;
@@ -66,9 +61,9 @@ public class FtpCdrsAvatelOMVReinttro {
             conn = DriverManager.getConnection(strConexionOra);
             conn.setAutoCommit(true);
 
-            String sLinea;
 
-            DateFormat dtT = new SimpleDateFormat("hh:mm:ss");
+
+
             String sFranHoraDefault = "3";
 
             PreparedStatement pstmtAbo = conn.prepareStatement(
@@ -78,10 +73,7 @@ public class FtpCdrsAvatelOMVReinttro {
                     "INSERT INTO RA_LLAMADA ( NUM_LLAMANTE, NUM_LLAMADO, FEC_INILLAMADA, DUR_LLAMADA, COD_PERIODO, COD_PROVINCIAORI, COD_DISTRITORI, COD_ABONADO, COD_CLIENTE, COD_PROVINCIADES, COD_DISTRITODES, DES_DESTINO, IMP_VENTA, IMP_COSTE, IMP_NETO, FEC_HASTALLAM, NUM_BLOQUE, COD_FRANJAHORARIA, COD_NRN,DUR_LLAMADA2,COD_CARRIER,b_uniquerecordidentifier,TXT_PAISORIGEN,COD_TARIFA,COD_TIPLLAMADA,TXT_TIPOLLAMADA,FEC_FINLLAMADA,TXT_DESCUENTOOMV,TIE_INILLAMADA,FEC_TASACION) "// B_OfferName_1
                             + "VALUES ( ?,? ,? , ?, ?, NULL,NULL,?, ?, NULL   ,NULL ,? ,?,? ,? , SYSDATE," + "-1," + sFranHoraDefault
                             + ",NULL,? ,?,?,?,?,?, ?,?,?,'000000',SYSDATE)");
-            PreparedStatement pstmtInsRallamadaErr = conn.prepareStatement(
-                    "INSERT INTO RA_LLAMADA_CONGELADAS ( NUM_LLAMANTE, NUM_LLAMADO, FEC_INILLAMADA, DUR_LLAMADA, COD_PERIODO, COD_PROVINCIAORI, COD_DISTRITORI, COD_ABONADO, COD_CLIENTE, COD_PROVINCIADES, COD_DISTRITODES, DES_DESTINO, IMP_VENTA, IMP_COSTE, IMP_NETO, FEC_HASTALLAM, NUM_BLOQUE, COD_FRANJAHORARIA, COD_NRN,DUR_LLAMADA2,COD_CARRIER,b_uniquerecordidentifier,TXT_PAISORIGEN,COD_TARIFA,COD_TIPLLAMADA,TXT_TIPOLLAMADA,FEC_FINLLAMADA,TXT_DESCUENTOOMV) "
-                            + "VALUES ( ?,? ,? , ?, ?, NULL,NULL,?, ?, NULL   ,NULL ,? ,?,? ,? , SYSDATE," + "-1," + sFranHoraDefault
-                            + ",NULL,? ,?,?,?,?,?, ?,?,?)");
+
             PreparedStatement pstPeri = conn.prepareStatement(
                     "SELECT COD_PERIODO,to_char(fec_desde,'J') FROM BI_PERIODOS where cod_ciclo=? and fec_desde_movil<=? and ?<=fec_hasta_movil");
 
@@ -99,11 +91,6 @@ public class FtpCdrsAvatelOMVReinttro {
 
 
 
-            PreparedStatement pstAcumladosUpateTarif = conn.prepareStatement(
-                    "UPDATE RA_ACUMULADO SET  IMP_LLAMADA = IMP_LLAMADA + ?,DUR_LLAMADA2 = DUR_LLAMADA2 - ?, NUM_LLAMADAS = NUM_LLAMADAS - ?, NUM_CONEXIONES = NUM_CONEXIONES - ?, NUM_SEGUNDOS=NUM_SEGUNDOS-?   WHERE COD_ABONADO = ? AND COD_PERIODO = ? AND COD_OPERADOR = 35 AND COD_TIPLLAMADA = ? "
-                            + " AND COD_FRANCONS = 1 AND COD_FRANHORASOC = 3 " + " AND TIP_MINUTO = 'N' AND NUM_FACTINTERNO = 0 AND COD_CLIENTE=?");
-
-            PreparedStatement pstComproba = conn.prepareStatement("select ind_facturado from bi_clientes where cod_cliente=? and cod_periodo=? ");
 
             System.out.println("Connection established.");
             System.out.println("Crating SFTP Channel.");
@@ -114,8 +101,8 @@ public class FtpCdrsAvatelOMVReinttro {
             {
                 cRegistro oRegistro = new cRegistro();
                 oRegistro.sId = rs.getString("b_uniquerecordidentifier");
-                oRegistro.lCodAbonado = rs.getInt("cod_abonado");
-                oRegistro.lCodCliente = rs.getInt("COD_CLIENTE");
+                //oRegistro.lCodAbonado = rs.getInt("cod_abonado");
+                //oRegistro.lCodCliente = rs.getInt("COD_CLIENTE");
                 oRegistro.sDuracion = rs.getString("DUR_LLAMADA");
                 oRegistro.sDuracion2 = rs.getInt("DUR_LLAMADA2");
 
@@ -146,11 +133,12 @@ public class FtpCdrsAvatelOMVReinttro {
                 ResultSet rsAbo = pstmtAbo.executeQuery();
                 long lCodAbonado=0;
                 String sPeriodo="88888";
-                int sw = 0;
+
                 while (rsAbo.next()) {
 
-                     lCodAbonado = rsAbo.getLong("COD_ABONADO");
-                    long lCodCliente = rsAbo.getLong("COD_CLIENTE");
+                    oRegistro.lCodAbonado = rsAbo.getLong("COD_ABONADO");
+                    oRegistro.lCodCliente = rsAbo.getLong("COD_CLIENTE");
+
                     pstPeri.setInt(1, rsAbo.getInt("cod_ciclo"));
                     pstPeri.setTimestamp(2, rs.getTimestamp("FEC_INILLAMADA"));
                     pstPeri.setTimestamp(3, rs.getTimestamp("FEC_INILLAMADA"));
@@ -172,8 +160,9 @@ public class FtpCdrsAvatelOMVReinttro {
                                 sPeriodo = rsPeriCli.getString(1);
                                 swF = false;
                             }
-                        } else
+                        } else {
                             swF = false;
+                        }
                     }
                     rsPeriCli.close();
 
@@ -181,7 +170,7 @@ public class FtpCdrsAvatelOMVReinttro {
                 }
                 rsAbo.close();
 
-                if (sPeriodo.equals("88888") || lCodAbonado == 0) {
+                if (sPeriodo.equals("88888") || oRegistro.lCodAbonado == 0) {
 
                 }
                 else {
@@ -204,8 +193,9 @@ public class FtpCdrsAvatelOMVReinttro {
         // TODO Auto-generated method stub
         try {
             System.out.println("Entras");
-            if (oRegistro.sDestino == null || oRegistro.sDestino.equals(""))
+            if (oRegistro.sDestino == null || oRegistro.sDestino.equals("")) {
                 oRegistro.sDestino = " ";
+            }
 
             pstmtInsRallamada.setString(1, oRegistro.sOrigen);
             pstmtInsRallamada.setString(2, oRegistro.sDestino);
@@ -228,10 +218,12 @@ public class FtpCdrsAvatelOMVReinttro {
             pstmtInsRallamada.setString(13, "35");
             pstmtInsRallamada.setString(14, oRegistro.sId);
             pstmtInsRallamada.setString(15, oRegistro.sPaisOrigen);
-            if (oRegistro.sBandaCosteDestino != null && oRegistro.sBandaCosteDestino.length() > 1)
+            if (oRegistro.sBandaCosteDestino != null && oRegistro.sBandaCosteDestino.length() > 1) {
                 pstmtInsRallamada.setString(16, oRegistro.sBandaCosteDestino); // Tarifa
-            else
+            }
+            else {
                 pstmtInsRallamada.setString(16, "OMV"); // Tarifa
+            }
 
             pstmtInsRallamada.setInt(17, oRegistro.iCodTipllamada); //
 
@@ -316,12 +308,12 @@ public class FtpCdrsAvatelOMVReinttro {
 
 
 
-    public static void main(String args[]) throws Exception {
+    public static void main( String[] args) throws Exception {
 
         System.out.println("PArametros URL-JDBC COD_CONEXION  Cod_pEPRIODO");
         System.out.println("URL-JDBC URL COMPLETA");
         System.out.println("COD_CONEXION COdigo que referencia en GS_PARAM ej FTP_XTRA_U1 conexion 1..n ");
-        FtpCdrsAvatelOMVReinttro oFtpCdrs = new FtpCdrsAvatelOMVReinttro();
+        FtpCdrsAvatelOMVReintro oFtpCdrs = new FtpCdrsAvatelOMVReintro();
         try {
             oFtpCdrs.getListing(args[0]);
         } catch (ArrayIndexOutOfBoundsException a) {
