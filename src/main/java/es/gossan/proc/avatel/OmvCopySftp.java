@@ -104,6 +104,7 @@ public class OmvCopySftp {
                     }
                     Path target = Paths.get("/DATA/gossan/RA/temp/" + sFile + ".gz");
 
+
                     compressGzip(source, target);
                     // Desbloquear
                     System.out.println("Desbloqueo " + ficheros.getName());
@@ -143,6 +144,7 @@ public class OmvCopySftp {
 
         }
     }
+
 
     private void procesarFichero(File fichero, String sFileName, ChannelSftp sftp) throws IOException, SftpException {
         // TODO Auto-generated method stub

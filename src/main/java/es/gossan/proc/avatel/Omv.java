@@ -79,7 +79,7 @@ public class Omv {
             Connection connP, connO;
             Class.forName("org.postgresql.Driver");
 
-            connP = DriverManager.getConnection("jdbc:postgresql://10.45.101.156:5432/cdr_pro", "cdr_pro", "Handinguer000");
+            connP = DriverManager.getConnection("jdbc:postgresql://10.45.101.156:5432/cdr_pro", "cdr_pro", "CDR_PRO");
             connP.setAutoCommit(true);
             DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
 
@@ -422,8 +422,15 @@ public class Omv {
                             pstDEL.executeUpdate();
                         }
 
-                    } else
+                    } else {
                         System.out.println("Status a otros");
+                        if (rsOCS.getInt("statusid") == 1)
+                        {
+                            pstDEL.setTimestamp(2, oFecha);
+                            pstDEL.setString(1, sId);
+                            pstDEL.executeUpdate();
+                        }
+                    }
                     rsAbo.close();
 
                 }
