@@ -2,7 +2,7 @@ package es.gossan.proc.avatel;
 
 import java.sql.*;
 
-public class OmvHistorico22 {
+public class Om22vHistorico {
 
 
 
@@ -10,7 +10,7 @@ public class OmvHistorico22 {
 
     public static void main(String args[]) throws Exception {
 
-        OmvHistorico22 oFtpCdrs = new OmvHistorico22();
+        Om22vHistorico oFtpCdrs = new Om22vHistorico();
         try {
             oFtpCdrs.main2(args);
         } catch (ArrayIndexOutOfBoundsException a) {
