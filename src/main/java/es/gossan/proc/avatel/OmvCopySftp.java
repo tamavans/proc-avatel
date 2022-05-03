@@ -80,7 +80,7 @@ public class OmvCopySftp {
                 // File[] fCli = fich.listFiles();
                 // for (File ficheros : fCli)
 
-                System.out.println("Name " + ficheros.getName());
+                //System.out.println("Name " + ficheros.getName());
                 if (ficheros.getName().startsWith("T") || ficheros.getName().startsWith("R") || ficheros.getName().startsWith("D")) {
                     // Bloquear
                     try {
@@ -89,7 +89,7 @@ public class OmvCopySftp {
                     } catch (SftpException op) {
                         continue;
                     }
-                    System.out.println("Bloqueo " + ficheros.getName());
+                    //System.out.println("Bloqueo " + ficheros.getName());
                     FileChannel channel = new RandomAccessFile(ficheros, "rw").getChannel();
                     FileLock lock = channel.lock();
 
@@ -107,21 +107,24 @@ public class OmvCopySftp {
 
                     compressGzip(source, target);
                     // Desbloquear
-                    System.out.println("Desbloqueo " + ficheros.getName());
-                    Files.delete(source);
+                    //System.out.println("Desbloqueo " + ficheros.getName());
+                    //Files.delete(source);
                     lock.release();
                     channel.close();
-
-                    procesarFichero(target.toFile(), ficheros.getName(), sftpChannel);
-
+                    try {
+                        procesarFichero(target.toFile(), ficheros.getName(), sftpChannel);
+                        Files.delete(source);
+                    }
+                    catch(SftpException op)
+                    {
+                        System.out.println("Fallo en sftp "+source);
+                    }
                 }
             }
             sftpChannel.disconnect();
             session.disconnect();
 
-        } catch (IOException | JSchException |
-
-                SftpException sq) {
+        } catch (IOException | JSchException  sq) {
             sq.printStackTrace();
             sftpChannel.disconnect();
             session.disconnect();
@@ -131,7 +134,7 @@ public class OmvCopySftp {
 
     private void compressGzip(Path source, Path target) throws FileNotFoundException, IOException {
         // TODO Auto-generated method stub
-        System.out.println(source.toString() + " " + target.toString());
+        //System.out.println(source.toString() + " " + target.toString());
         try (GZIPOutputStream gos = new GZIPOutputStream(new FileOutputStream(target.toFile()));
                 FileInputStream fis = new FileInputStream(source.toFile())) {
 
@@ -162,7 +165,7 @@ public class OmvCopySftp {
         else
             sftp.cd("/operador_cdr_" + sCodCliente + "/Pendientes_Destarificacion");
 
-        System.out.println("Copia " + file.getName());
+        //System.out.println("Copia " + file.getName());
         sftp.put(ins, new String(file.getName().getBytes(), "UTF-8"));
 
         sftp.cd("/Backup/operador_cdr_" + sCodCliente);
